@@ -90,11 +90,13 @@ function(add_bgfx_shader FILE FOLDER)
 			set(OUTPUTS_PRETTY "${OUTPUTS_PRETTY}SPIRV, ")
 		endif()
 
-		# wgsl
-		set(WGSL_OUTPUT ${BGFX_DIR}/examples/runtime/shaders/wgsl/${FILENAME}.bin)
-		_bgfx_shaderc_parse(WGSL ${COMMON} LINUX PROFILE wgsl OUTPUT ${WGSL_OUTPUT})
-		list(APPEND OUTPUTS "WGSL")
-		set(OUTPUTS_PRETTY "${OUTPUTS_PRETTY}WGSL")
+		if(BGFX_BUILD_TOOLS_TINT)
+			set(WGSL_OUTPUT ${BGFX_DIR}/examples/runtime/shaders/wgsl/${FILENAME}.bin)
+			_bgfx_shaderc_parse(WGSL ${COMMON} LINUX PROFILE wgsl OUTPUT ${WGSL_OUTPUT})
+			list(APPEND OUTPUTS "WGSL")
+			set(OUTPUTS_PRETTY "${OUTPUTS_PRETTY}WGSL")
+		endif()
+		string(REGEX REPLACE ", $" "" OUTPUTS_PRETTY "${OUTPUTS_PRETTY}")
 
 		foreach(OUT ${OUTPUTS})
 			list(APPEND OUTPUT_FILES ${${OUT}_OUTPUT})

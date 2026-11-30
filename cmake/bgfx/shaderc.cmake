@@ -30,14 +30,21 @@ target_link_libraries(
 			spirv-opt
 			spirv-cross
 			webgpu
-			tint
 )
 
-target_include_directories(
-	shaderc
-	PRIVATE ${BGFX_DIR}/3rdparty/dawn
-			${BGFX_DIR}/3rdparty/dawn/src
-)
+if(BGFX_BUILD_TOOLS_TINT)
+	target_link_libraries(shaderc PRIVATE tint)
+	target_include_directories(
+		shaderc
+		PRIVATE ${BGFX_DIR}/3rdparty/dawn
+				${BGFX_DIR}/3rdparty/dawn/src
+	)
+	set_property(TARGET shaderc PROPERTY BGFX_BUILD_TOOLS_TINT ON)
+else()
+	target_compile_definitions(shaderc PRIVATE SHADERC_CONFIG_HAS_TINT=0)
+	set_property(TARGET shaderc PROPERTY BGFX_BUILD_TOOLS_TINT OFF)
+endif()
+set_property(TARGET shaderc APPEND PROPERTY EXPORT_PROPERTIES BGFX_BUILD_TOOLS_TINT)
 
 set(DXCOMPILER_RUNTIME)
 if(UNIX
